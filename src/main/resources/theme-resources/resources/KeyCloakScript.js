@@ -130,12 +130,16 @@
      * This function is called when a message was received.
      */
     function onReceivedMessage(event) {
-          //make sure message from known origin
-          if (arUrl.indexOf(event.origin, 0)===0){
-            doPostBack(event.data);
-            // always clean up after yourself!
-            offMessage(onReceivedMessage);
-          }   
+        // The iframe can send unrelated messages before the token arrives.
+        if (event.source !== iframe.contentWindow ||
+            event.origin !== new URL(arUrl, document.baseURI).origin ||
+            typeof event.data !== 'string' ||
+            !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(event.data)) {
+            return;
+        }
+
+        offMessage(onReceivedMessage);
+        doPostBack(event.data);
     }
 
     /**
